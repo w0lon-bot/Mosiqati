@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>موسيقاتي | MOSIQATI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8b5cf6', // Violet
+                        secondary: '#ec4899', // Pink
+                        dark: '#0f172a',
+                        darker: '#020617'
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-darker text-slate-200 font-sans overflow-x-hidden">
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed w-full z-50 bg-darker/90 backdrop-blur-md border-b border-white/10 transition-all duration-300">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <!-- Logo & Back -->
+                <div class="flex items-center gap-2 md:gap-4">
+                    <button id="back-btn" onclick="goBack()" class="hidden text-slate-300 hover:text-white transition flex items-center justify-center w-8 h-8 md:w-10 md:h-10 rounded-full bg-white/5 hover:bg-white/10" title="رجوع للخلف">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <div class="flex items-center gap-2 md:gap-3 cursor-pointer group" onclick="navigate('home')">
+                        <div class="relative w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center bg-darker border border-primary shadow-[0_0_15px_rgba(139,92,246,0.5)] overflow-hidden group-hover:scale-105 transition-transform shrink-0">
+                            <img src="https://images.unsplash.com/photo-1614113489855-66422ad300a4?auto=format&fit=crop&q=80&w=150" alt="Logo" class="w-full h-full object-cover opacity-60">
+                            <i class="fa-solid fa-music absolute text-white text-lg md:text-xl z-10"></i>
+                        </div>
+                        <div class="flex flex-col justify-center">
+                            <span class="text-xl md:text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 leading-none uppercase">موسيقاتي</span>
+                            <span class="text-[8px] md:text-[10px] font-bold tracking-[0.2em] text-primary uppercase mt-1">Mosiqati</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex items-center space-x-1 space-x-reverse">
+                    <button onclick="navigate('home')" class="nav-btn active px-4 py-2 rounded-lg hover:bg-white/5 transition" data-view="home">الرئيسية</button>
+                    <button onclick="navigate('store')" class="nav-btn px-4 py-2 rounded-lg hover:bg-white/5 transition" data-view="store">المتجر</button>
+                    <button onclick="navigate('gifts')" class="nav-btn px-4 py-2 rounded-lg hover:bg-white/5 transition" data-view="gifts">الهدايا</button>
+                    <button onclick="navigate('services')" class="nav-btn px-4 py-2 rounded-lg hover:bg-white/5 transition" data-view="services">الخدمات</button>
+                    <button onclick="navigate('offers')" class="nav-btn px-4 py-2 rounded-lg text-secondary hover:bg-white/5 transition flex items-center gap-1" data-view="offers"><i class="fa-solid fa-fire text-sm"></i> العروض</button>
+                    <button onclick="navigate('about')" class="nav-btn px-4 py-2 rounded-lg hover:bg-white/5 transition" data-view="about">من نحن</button>
+                    <button onclick="navigate('contact')" class="nav-btn px-4 py-2 rounded-lg hover:bg-white/5 transition" data-view="contact">تواصل معنا</button>
+                </div>
+
+                <!-- Cart & Mobile Toggle -->
+                <div class="flex items-center gap-2 md:gap-4">
+                    <button onclick="navigate('cart')" class="relative p-2 text-white hover:text-primary transition group">
+                        <i class="fa-solid fa-cart-shopping text-lg md:text-xl group-hover:scale-110 transition-transform"></i>
+                        <span id="cart-badge" class="absolute top-0 right-0 -mt-1 -mr-1 md:mt-0 md:mr-0 bg-secondary text-white text-[10px] md:text-xs font-bold w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center shadow-lg transform scale-0 transition-transform">0</span>
+                    </button>
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden text-white p-2 ml-1">
+                        <i id="mobile-menu-icon" class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="lg:hidden hidden bg-dark/95 backdrop-blur-xl border-b border-white/10 max-h-[calc(100vh-4rem)] overflow-y-auto">
+            <div class="flex flex-col px-4 py-4 space-y-2">
+                <button onclick="navigate('home')" class="nav-btn-mobile text-right px-4 py-3 rounded-xl font-medium bg-white/5 hover:bg-white/10 active:bg-white/20 transition">الرئيسية</button>
+                <button onclick="navigate('store')" class="nav-btn-mobile text-right px-4 py-3 rounded-xl font-medium bg-white/5 hover:bg-white/10 active:bg-white/20 transition">المتجر</button>
+                <button onclick="navigate('gifts')" class="nav-btn-mobile text-right px-4 py-3 rounded-xl font-medium bg-white/5 hover:bg-white/10 active:bg-white/20 transition">الهدايا</button>
+                <button onclick="navigate('services')" class="nav-btn-mobile text-right px-4 py-3 rounded-xl font-medium bg-white/5 hover:bg-white/10 active:bg-white/20 transition">الخدمات</button>
+                <button onclick="navigate('offers')" class="nav-btn-mobile text-right px-4 py-3 rounded-xl font-medium bg-secondary/10 text-secondary hover:bg-secondary/20 active:bg-secondary/30 transition">العروض الخاصة</button>
+                <button onclick="navigate('about')" class="nav-btn-mobile text-right px-4 py-3 rounded-xl font-medium bg-white/5 hover:bg-white/10 active:bg-white/20 transition">من نحن</button>
+                <button onclick="navigate('contact')" class="nav-btn-mobile text-right px-4 py-3 rounded-xl font-medium bg-white/5 hover:bg-white/10 active:bg-white/20 transition">تواصل معنا</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-16 md:pt-20 min-h-screen">
+        
+        <!-- HOME VIEW -->
+        <div id="view-home" class="view-section">
+            <!-- Animated Hero / Product Promo -->
+            <section class="relative min-h-[calc(100vh-4rem)] md:min-h-[85vh] flex items-center justify-center overflow-hidden bg-gradient-to-b from-darker to-dark py-12 md:py-0">
+                <!-- Abstract Background Elements -->
+                <div class="absolute top-0 right-0 w-64 h-64 md:w-96 md:h-96 bg-primary/20 rounded-full blur-3xl opacity-50 md:opacity-100 animate-pulse"></div>
+                <div class="absolute bottom-0 left-0 w-64 h-64 md:w-96 md:h-96 bg-secondary/20 rounded-full blur-3xl opacity-50 md:opacity-100 animate-pulse" style="animation-delay: 2s;"></div>
+                
+                <div class="container mx-auto px-4 relative z-10 flex flex-col md:flex-row items-center gap-10 md:gap-0">
+                    <div class="w-full md:w-1/2 text-center md:text-right flex flex-col items-center md:items-start order-2 md:order-1">
+                        <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-4 md:mb-6 leading-tight">
+                            موسيقى <br/>
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">بأسلوب عصري</span>
+                        </h1>
+                        <p class="text-base sm:text-lg md:text-xl text-slate-400 mb-8 max-w-lg">
+                            اكتشف أحدث الآلات الموسيقية ومعدات الاستوديو. صممنا هذا المتجر لجيل جديد من المبدعين في الأردن.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                            <button onclick="navigate('store')" class="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary text-white px-8 py-4 rounded-full font-bold text-lg hover:shadow-[0_0_30px_rgba(139,92,246,0.6)] transition-all hover:-translate-y-1 active:scale-95">
+                                تسوق الآن
+                            </button>
+                            <button onclick="navigate('offers')" class="w-full sm:w-auto bg-white/10 text-white border border-white/20 px-8 py-4 rounded-full font-bold text-lg hover:bg-white/20 transition-all active:scale-95">
+                                العروض الحصرية
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 3D / Animated Product Promo Showcase -->
+                    <div class="w-full md:w-1/2 h-[300px] sm:h-[350px] md:h-[450px] relative flex items-center justify-center order-1 md:order-2">
+                        <div id="promo-showcase" class="relative w-full h-full flex items-center justify-center">
+                            <!-- Hero images generated or placeholder -->
+                            <div class="hero-card absolute w-48 h-64 md:w-64 md:h-80 bg-gradient-to-br from-primary/30 to-dark border border-white/20 rounded-3xl overflow-hidden shadow-2xl transform -rotate-12 translate-x-12 z-0 backdrop-blur-lg">
+                                <img src="https://images.unsplash.com/photo-1550291652-6ea9114a47b1?auto=format&fit=crop&q=80&w=400" class="w-full h-full object-cover opacity-50" alt="Guitar">
+                            </div>
+                            <div class="hero-card absolute w-48 h-64 md:w-64 md:h-80 bg-gradient-to-br from-secondary/30 to-dark border border-white/20 rounded-3xl overflow-hidden shadow-2xl transform rotate-12 -translate-x-12 z-10 backdrop-blur-lg">
+                                <img src="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&q=80&w=400" class="w-full h-full object-cover opacity-50" alt="Oud">
+                            </div>
+                            <div class="hero-card absolute w-56 h-72 md:w-72 md:h-96 bg-gradient-to-br from-white/10 to-dark border border-white/20 rounded-3xl overflow-hidden shadow-2xl z-20 backdrop-blur-xl">
+                                <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&q=80&w=500" class="w-full h-full object-cover" alt="Studio">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Featured Categories -->
+            <section class="py-12 md:py-24 bg-dark">
+                <div class="container mx-auto px-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 md:mb-12 gap-4">
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2">تصفح الأقسام</h2>
+                            <p class="text-sm sm:text-base text-slate-400">كل ما تحتاجه لإطلاق إبداعك</p>
+                        </div>
+                        <button onclick="navigate('store')" class="text-primary font-bold hover:text-white transition flex items-center gap-2 bg-primary/10 px-6 py-3 rounded-full hover:bg-primary/20 transition-all">عرض الكل <i class="fa-solid fa-arrow-left"></i></button>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-8">
+                        <div onclick="filterStore('guitars')" class="cursor-pointer group relative overflow-hidden rounded-2xl md:rounded-3xl aspect-[4/5] sm:aspect-square bg-darker border border-white/5 hover:border-primary transition-all">
+                            <img src="https://images.unsplash.com/photo-1550291652-6ea9114a47b1?auto=format&fit=crop&q=80&w=400" class="object-cover w-full h-full opacity-40 group-hover:opacity-80 group-hover:scale-110 transition-all duration-700" alt="Guitars">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex items-end p-4 sm:p-8">
+                                <h3 class="text-lg sm:text-xl md:text-2xl font-bold text-white">جيتارات</h3>
+                            </div>
+                        </div>
+                        <div onclick="filterStore('oud')" class="cursor-pointer group relative overflow-hidden rounded-2xl md:rounded-3xl aspect-[4/5] sm:aspect-square bg-darker border border-white/5 hover:border-primary transition-all">
+                            <img src="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&q=80&w=400" class="object-cover w-full h-full opacity-40 group-hover:opacity-80 group-hover:scale-110 transition-all duration-700" alt="Oud">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex items-end p-4 sm:p-8">
+                                <h3 class="text-lg sm:text-xl md:text-2xl font-bold text-white">عــــود</h3>
+                            </div>
+                        </div>
+                        <div onclick="filterStore('studio')" class="cursor-pointer group relative overflow-hidden rounded-2xl md:rounded-3xl aspect-[4/5] sm:aspect-square bg-darker border border-white/5 hover:border-primary transition-all">
+                            <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&q=80&w=400" class="object-cover w-full h-full opacity-40 group-hover:opacity-80 group-hover:scale-110 transition-all duration-700" alt="Studio">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex items-end p-4 sm:p-8">
+                                <h3 class="text-lg sm:text-xl md:text-2xl font-bold text-white">معدات استوديو</h3>
+                            </div>
+                        </div>
+                        <div onclick="filterStore('drums')" class="cursor-pointer group relative overflow-hidden rounded-2xl md:rounded-3xl aspect-[4/5] sm:aspect-square bg-darker border border-white/5 hover:border-primary transition-all">
+                            <img src="https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?auto=format&fit=crop&q=80&w=400" class="object-cover w-full h-full opacity-40 group-hover:opacity-80 group-hover:scale-110 transition-all duration-700" alt="Drums">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex items-end p-4 sm:p-8">
+                                <h3 class="text-lg sm:text-xl md:text-2xl font-bold text-white">إيقاع ودرمز</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Testimonials / Features -->
+            <section class="py-12 md:py-24">
+                <div class="container mx-auto px-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="bg-white/5 border border-white/10 p-8 rounded-3xl backdrop-blur-sm">
+                            <div class="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center text-primary mb-6 text-xl">
+                                <i class="fa-solid fa-shield-check"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3">ضمان حقيقي</h3>
+                            <p class="text-slate-400">جميع منتجاتنا أصلية وتأتي مع ضمان الوكيل المعتمد في الأردن.</p>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 p-8 rounded-3xl backdrop-blur-sm">
+                            <div class="w-12 h-12 bg-secondary/20 rounded-full flex items-center justify-center text-secondary mb-6 text-xl">
+                                <i class="fa-solid fa-truck-fast"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3">توصيل سريع</h3>
+                            <p class="text-slate-400">نصلك أينما كنت في المملكة خلال 24-48 ساعة عمل فقط.</p>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 p-8 rounded-3xl backdrop-blur-sm">
+                            <div class="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center text-blue-400 mb-6 text-xl">
+                                <i class="fa-solid fa-headset"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3">دعم متواصل</h3>
+                            <p class="text-slate-400">فريق متخصص من الموسيقيين للمساعدة في اختيار الآلة الأنسب لك.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- STORE VIEW -->
+        <div id="view-store" class="view-section hidden">
+            <div class="container mx-auto px-4 py-8 md:py-16">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-5xl font-black mb-4 text-white">المتجر</h2>
+                    <p class="text-slate-400">اختر آلتك القادمة من مجموعتنا المختارة بعناية</p>
+                </div>
+                
+                <!-- Filters (Scrollable horizontally on mobile) -->
+                <div class="flex overflow-x-auto md:flex-wrap justify-start md:justify-center gap-2 md:gap-4 mb-8 md:mb-16 pb-4 md:pb-0 hide-scrollbar scroll-smooth" id="store-filters">
+                    <button class="filter-btn active bg-primary text-white px-6 py-3 rounded-full font-bold whitespace-nowrap" data-filter="all">الكل</button>
+                    <button class="filter-btn bg-white/5 hover:bg-white/10 border border-white/10 text-white px-6 py-3 rounded-full font-bold transition-all whitespace-nowrap" data-filter="guitars">جيتارات</button>
+                    <button class="filter-btn bg-white/5 hover:bg-white/10 border border-white/10 text-white px-6 py-3 rounded-full font-bold transition-all whitespace-nowrap" data-filter="oud">عود شرقي</button>
+                    <button class="filter-btn bg-white/5 hover:bg-white/10 border border-white/10 text-white px-6 py-3 rounded-full font-bold transition-all whitespace-nowrap" data-filter="pianos">بيانو</button>
+                    <button class="filter-btn bg-white/5 hover:bg-white/10 border border-white/10 text-white px-6 py-3 rounded-full font-bold transition-all whitespace-nowrap" data-filter="drums">درمز وإيقاع</button>
+                    <button class="filter-btn bg-white/5 hover:bg-white/10 border border-white/10 text-white px-6 py-3 rounded-full font-bold transition-all whitespace-nowrap" data-filter="studio">استوديو</button>
+                </div>
+
+                <!-- Product Grid -->
+                <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+                    <!-- Products injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- OFFERS VIEW -->
+        <div id="view-offers" class="view-section hidden">
+            <div class="container mx-auto px-4 py-8 md:py-16">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-5xl font-black mb-4 text-transparent bg-clip-text bg-gradient-to-r from-secondary to-primary">العروض الخاصة</h2>
+                    <p class="text-slate-400 text-lg max-w-xl mx-auto">خصومات حصرية لفترة محدودة، جهز استوديوك بأفضل الأسعار!</p>
+                </div>
+                <div id="offers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Offer products injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- GIFTS VIEW -->
+        <div id="view-gifts" class="view-section hidden">
+            <div class="container mx-auto px-4 py-8 md:py-16 text-center">
+                <h2 class="text-3xl md:text-5xl font-black mb-4 md:mb-8 text-white">بطاقات الهدايا</h2>
+                <p class="text-slate-400 mb-12 max-w-2xl mx-auto text-lg">أفضل طريقة لدعم شغف أصدقائك الموسيقيين. اختر من بين بطاقات الهدايا الرقمية أو حزم الإكسسوارات المميزة.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                    <!-- Gift Card 1 -->
+                    <div class="bg-gradient-to-br from-dark to-darker border border-white/10 rounded-3xl p-10 hover:border-primary/50 transition-all relative overflow-hidden group">
+                        <div class="absolute -right-10 -top-10 w-32 h-32 bg-primary/20 rounded-full blur-3xl group-hover:bg-primary/40 transition"></div>
+                        <i class="fa-solid fa-gift text-5xl text-primary mb-8"></i>
+                        <h3 class="text-2xl font-bold text-white mb-2">بطاقة 50 دينار</h3>
+                        <p class="text-slate-400 mb-8">بطاقة هدايا رقمية تصل فوراً للبريد الإلكتروني</p>
+                        <button onclick="addToCart(101)" class="w-full bg-white/10 hover:bg-primary text-white py-4 rounded-2xl font-bold transition-all active:scale-95">إضافة للسلة</button>
+                    </div>
+                    <!-- Gift Card 2 -->
+                    <div class="bg-gradient-to-br from-primary/20 to-dark border border-primary/30 rounded-3xl p-10 hover:border-primary transition-all relative overflow-hidden group transform md:-translate-y-4 shadow-[0_20px_50px_rgba(139,92,246,0.3)]">
+                        <div class="absolute top-0 right-0 bg-primary text-white text-xs font-bold px-4 py-2 rounded-bl-xl">الأكثر مبيعاً</div>
+                        <i class="fa-solid fa-gem text-5xl text-white mb-8"></i>
+                        <h3 class="text-2xl font-bold text-white mb-2">بطاقة 100 دينار</h3>
+                        <p class="text-slate-300 mb-8">الهدية المثالية لاختيار آلة جديدة أو معدات</p>
+                        <button onclick="addToCart(102)" class="w-full bg-primary hover:bg-primary/80 text-white py-4 rounded-2xl font-bold transition-all shadow-lg active:scale-95">إضافة للسلة</button>
+                    </div>
+                    <!-- Gift Card 3 -->
+                    <div class="bg-gradient-to-br from-dark to-darker border border-white/10 rounded-3xl p-10 hover:border-secondary/50 transition-all relative overflow-hidden group">
+                        <div class="absolute -left-10 -bottom-10 w-32 h-32 bg-secondary/20 rounded-full blur-3xl group-hover:bg-secondary/40 transition"></div>
+                        <i class="fa-solid fa-crown text-5xl text-secondary mb-8"></i>
+                        <h3 class="text-2xl font-bold text-white mb-2">بطاقة 200 دينار</h3>
+                        <p class="text-slate-400 mb-8">باقة الهدايا المميزة للمحترفين</p>
+                        <button onclick="addToCart(103)" class="w-full bg-white/10 hover:bg-secondary text-white py-4 rounded-2xl font-bold transition-all active:scale-95">إضافة للسلة</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SERVICES VIEW -->
+        <div id="view-services" class="view-section hidden">
+            <div class="container mx-auto px-4 py-8 md:py-16">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-5xl font-black mb-6 text-white">خدماتنا</h2>
+                    <p class="text-slate-400 text-lg max-w-2xl mx-auto">نحن لسنا مجرد متجر، نحن شركاء في رحلتك الموسيقية. نقدم مجموعة من الخدمات المتكاملة لضمان أفضل تجربة لك.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Service 1 -->
+                    <div class="bg-dark/50 backdrop-blur-md border border-white/5 rounded-3xl p-10 hover:border-primary/30 transition-all group">
+                        <div class="w-16 h-16 bg-primary/20 rounded-2xl flex items-center justify-center mb-8 text-primary group-hover:bg-primary group-hover:text-white transition-all text-2xl">
+                            <i class="fa-solid fa-truck-fast"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-4">التوصيل لجميع المحافظات</h3>
+                        <p class="text-slate-400 leading-relaxed">نوفر خدمة توصيل آمنة وسريعة للآلات الموسيقية لجميع محافظات المملكة، من إربد للعقبة، مع ضمان سلامة الآلة حتى وصولها لباب بيتك.</p>
+                    </div>
+                    <!-- Service 2 -->
+                    <div class="bg-dark/50 backdrop-blur-md border border-white/5 rounded-3xl p-10 hover:border-secondary/30 transition-all group">
+                        <div class="w-16 h-16 bg-secondary/20 rounded-2xl flex items-center justify-center mb-8 text-secondary group-hover:bg-secondary group-hover:text-white transition-all text-2xl">
+                            <i class="fa-solid fa-screwdriver-wrench"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-4">الصيانة والضبط</h3>
+                        <p class="text-slate-400 leading-relaxed">فريق متخصص من الفنيين لصيانة أوتار الجيتار، ضبط البيانو، وإصلاح المعدات الإلكترونية والصوتية بأعلى المعايير العالمية.</p>
+                    </div>
+                    <!-- Service 3 -->
+                    <div class="bg-dark/50 backdrop-blur-md border border-white/5 rounded-3xl p-10 hover:border-blue-500/30 transition-all group">
+                        <div class="w-16 h-16 bg-blue-500/20 rounded-2xl flex items-center justify-center mb-8 text-blue-500 group-hover:bg-blue-500 group-hover:text-white transition-all text-2xl">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-4">الاستشارات الفنية</h3>
+                        <p class="text-slate-400 leading-relaxed">هل تجهز استوديو منزلي؟ خبراؤنا هنا لمساعدتك في اختيار أفضل كروت الصوت، المايكروفونات، والعوازل الصوتية التي تناسب ميزانيتك ومساحتك.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABOUT VIEW -->
+        <div id="view-about" class="view-section hidden">
+            <div class="container mx-auto px-4 py-8 md:py-24">
+                <div class="flex flex-col lg:flex-row items-center gap-16">
+                    <div class="w-full lg:w-1/2 order-2 lg:order-1">
+                        <div class="relative rounded-[3rem] overflow-hidden shadow-2xl border border-white/10 group">
+                            <img src="https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?auto=format&fit=crop&q=80&w=800" alt="Band playing" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000">
+                            <div class="absolute inset-0 bg-gradient-to-t from-darker via-darker/20 to-transparent"></div>
+                            <div class="absolute bottom-12 right-12 left-12">
+                                <h3 class="text-3xl font-bold text-white mb-2">نبض الموسيقى في الأردن</h3>
+                                <p class="text-slate-300">نحن نؤمن بأن كل شخص لديه لحن يستحق أن يُسمع.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-full lg:w-1/2 order-1 lg:order-2">
+                        <h2 class="text-4xl md:text-6xl font-black mb-8 text-white">من نحن</h2>
+                        <div class="space-y-6">
+                            <p class="text-xl text-slate-300 leading-relaxed">
+                                <strong class="text-primary">موسيقاتي (MOSIQATI)</strong> هو العنوان الأبرز لعشاق الموسيقى في الأردن. لقد قمنا بتجديد هويتنا لتمثيل الجيل الجديد من المبدعين.
+                            </p>
+                            <p class="text-lg text-slate-400 leading-relaxed">
+                                انطلقنا من عمان، ومنذ اليوم الأول، كان هدفنا توفير أرقى الآلات الموسيقية العالمية والشرقية بأسعار منافسة وبأرقى معايير الخدمة.
+                            </p>
+                            <div class="grid grid-cols-2 gap-8 pt-8">
+                                <div class="bg-white/5 border border-white/5 p-6 rounded-2xl">
+                                    <h4 class="text-4xl font-black text-secondary mb-2">+500</h4>
+                                    <p class="text-slate-400">آلة موسيقية ومعدة</p>
+                                </div>
+                                <div class="bg-white/5 border border-white/5 p-6 rounded-2xl">
+                                    <h4 class="text-4xl font-black text-primary mb-2">+50k</h4>
+                                    <p class="text-slate-400">عميل سعيد في الأردن</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTACT VIEW -->
+        <div id="view-contact" class="view-section hidden">
+            <div class="container mx-auto px-4 py-8 md:py-20 max-w-6xl">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-5xl font-black mb-4 text-white">تواصل معنا</h2>
+                    <p class="text-slate-400 text-lg">نحن هنا للإجابة على جميع استفساراتك ومساعدتك في اختيار آلتك</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                    <!-- Contact Info -->
+                    <div class="space-y-12 order-2 lg:order-1">
+                        <div class="flex items-start gap-6 group">
+                            <div class="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center text-primary text-2xl shrink-0 group-hover:bg-primary group-hover:text-white transition-all">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-2xl font-bold text-white mb-2">المعرض الرئيسي</h4>
+                                <p class="text-lg text-slate-400 leading-relaxed">عمان، الصويفية، شارع الوكالات، مجمع ميديا زون، الطابق الأرضي</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-6 group">
+                            <div class="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center text-primary text-2xl shrink-0 group-hover:bg-primary group-hover:text-white transition-all">
+                                <i class="fa-solid fa-phone"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-2xl font-bold text-white mb-2">الهاتف</h4>
+                                <p class="text-lg text-slate-400" dir="ltr">+962 6 585 0000</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-6 group">
+                            <div class="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center text-primary text-2xl shrink-0 group-hover:bg-primary group-hover:text-white transition-all">
+                                <i class="fa-solid fa-envelope"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-2xl font-bold text-white mb-2">البريد الإلكتروني</h4>
+                                <p class="text-lg text-slate-400">info@mosiqati.jo</p>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-12 border-t border-white/10">
+                            <h4 class="text-xl font-bold text-white mb-6">تابعنا على المنصات</h4>
+                            <div class="flex gap-4">
+                                <a href="#" class="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center text-white hover:bg-primary transition-all text-2xl"><i class="fa-brands fa-instagram"></i></a>
+                                <a href="#" class="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center text-white hover:bg-primary transition-all text-2xl"><i class="fa-brands fa-tiktok"></i></a>
+                                <a href="#" class="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center text-white hover:bg-primary transition-all text-2xl"><i class="fa-brands fa-youtube"></i></a>
+                                <a href="#" class="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center text-white hover:bg-primary transition-all text-2xl"><i class="fa-brands fa-facebook"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Contact Form -->
+                    <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-[2.5rem] p-10 lg:p-12 order-1 lg:order-2">
+                        <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-6">
+                            <div>
+                                <label class="block text-slate-400 text-sm font-bold mb-3 mr-1">الاسم الكامل</label>
+                                <input type="text" name="name" required class="w-full bg-darker/50 border border-white/10 rounded-2xl px-6 py-4 text-white focus:outline-none focus:border-primary transition-all" placeholder="أدخل اسمك">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 text-sm font-bold mb-3 mr-1">رقم الهاتف</label>
+                                <input type="tel" name="phone" required class="w-full bg-darker/50 border border-white/10 rounded-2xl px-6 py-4 text-white focus:outline-none focus:border-primary transition-all" placeholder="079XXXXXXX">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 text-sm font-bold mb-3 mr-1">الرسالة</label>
+                                <textarea name="message" required rows="4" class="w-full bg-darker/50 border border-white/10 rounded-2xl px-6 py-4 text-white focus:outline-none focus:border-primary transition-all resize-none" placeholder="كيف يمكننا مساعدتك؟"></textarea>
+                            </div>
+                            <button type="submit" id="contact-submit-btn" class="w-full bg-gradient-to-r from-primary to-secondary text-white font-bold py-5 rounded-2xl hover:shadow-[0_20px_40px_rgba(139,92,246,0.3)] transition-all active:scale-95 flex items-center justify-center gap-3 text-lg">
+                                <span id="contact-btn-text">إرسال الرسالة</span>
+                                <i id="contact-btn-spinner" class="fa-solid fa-paper-plane"></i>
+                            </button>
+                            <!-- Success/Error messages (same as user provided) -->
+                            <div id="contact-success" class="hidden bg-green-500/10 border border-green-500/30 rounded-2xl p-6 text-center">
+                                <i class="fa-solid fa-check-circle text-green-400 text-3xl mb-3"></i>
+                                <p class="text-green-400 font-bold">تم إرسال رسالتك بنجاح! سنتواصل معك قريباً.</p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CART VIEW -->
+        <div id="view-cart" class="view-section hidden">
+            <div class="container mx-auto px-4 py-8 md:py-20 max-w-5xl">
+                <h2 class="text-3xl md:text-5xl font-black mb-12 text-white">سلة المشتريات</h2>
+                
+                <div id="cart-empty" class="text-center py-20 bg-white/5 border border-white/5 rounded-[3rem] hidden">
+                    <div class="w-24 h-24 bg-darker rounded-full flex items-center justify-center mx-auto mb-8 border border-white/10">
+                        <i class="fa-solid fa-cart-arrow-down text-4xl text-slate-600"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold text-white mb-4">سلتك فارغة حالياً</h3>
+                    <p class="text-slate-400 mb-10 max-w-sm mx-auto text-lg">يبدو أنك لم تضف أي آلة موسيقية بعد. اكتشف مجموعتنا المميزة الآن!</p>
+                    <button onclick="navigate('store')" class="bg-gradient-to-r from-primary to-secondary text-white px-10 py-4 rounded-full font-bold hover:shadow-lg transition-all active:scale-95 text-lg">تصفح المتجر</button>
+                </div>
+
+                <div id="cart-content" class="hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                        <div class="lg:col-span-2">
+                            <div class="bg-white/5 border border-white/5 rounded-[2.5rem] overflow-hidden">
+                                <div id="cart-items" class="divide-y divide-white/5">
+                                    <!-- Cart items injected via JS -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="lg:col-span-1">
+                            <div class="bg-white/5 border border-white/5 rounded-[2.5rem] p-8 sticky top-24">
+                                <h3 class="text-2xl font-bold text-white mb-8 border-b border-white/5 pb-4">ملخص الطلب</h3>
+                                <div class="space-y-4 mb-8">
+                                    <div class="flex justify-between text-slate-400">
+                                        <span>المجموع الفرعي:</span>
+                                        <span><span class="cart-subtotal">0</span> دينار</span>
+                                    </div>
+                                    <div class="flex justify-between text-slate-400">
+                                        <span>التوصيل:</span>
+                                        <span class="text-green-400">مجاني</span>
+                                    </div>
+                                    <div class="pt-4 border-t border-white/5 flex justify-between items-center">
+                                        <span class="text-xl font-bold text-white">الإجمالي:</span>
+                                        <span class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400"><span id="cart-total">0</span> دينار</span>
+                                    </div>
+                                </div>
+                                <button onclick="checkout()" class="w-full bg-gradient-to-r from-primary to-secondary text-white py-5 rounded-2xl font-bold text-xl hover:shadow-[0_20px_40px_rgba(139,92,246,0.3)] transition-all active:scale-95">
+                                    إتمام الطلب
+                                </button>
+                                <div class="mt-6 flex items-center justify-center gap-2 text-slate-500 text-sm">
+                                    <i class="fa-solid fa-lock text-xs"></i>
+                                    <span>دفع آمن 100% داخل الأردن</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-darker border-t border-white/5 pt-20 pb-12 mt-20">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-3 mb-6 cursor-pointer" onclick="navigate('home')">
+                        <i class="fa-solid fa-music text-3xl text-primary"></i>
+                        <span class="text-3xl font-black tracking-widest text-white uppercase">MOSIQATI</span>
+                    </div>
+                    <p class="text-slate-400 text-lg max-w-md leading-relaxed">
+                        الوجهة العصرية للآلات الموسيقية في المملكة الأردنية الهاشمية. نحن هنا لنمكّن جيلاً جديداً من الملحنين والعازفين والمنتجين بأفضل الأدوات والتقنيات.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold text-xl mb-6">روابط سريعة</h4>
+                    <ul class="space-y-4 text-slate-400">
+                        <li><button onclick="navigate('store')" class="hover:text-primary transition-colors">المتجر الإلكتروني</button></li>
+                        <li><button onclick="navigate('offers')" class="hover:text-secondary transition-colors">عروض التوفير</button></li>
+                        <li><button onclick="navigate('services')" class="hover:text-primary transition-colors">خدمات الصيانة</button></li>
+                        <li><button onclick="navigate('about')" class="hover:text-primary transition-colors">قصة موسيقاتي</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold text-xl mb-6">الدعم</h4>
+                    <ul class="space-y-4 text-slate-400">
+                        <li><button onclick="navigate('contact')" class="hover:text-primary transition-colors">اتصل بنا</button></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">الأسئلة الشائعة</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">سياسة التوصيل</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">شروط الاستخدام</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-slate-600 text-sm">© 2026 موسيقاتي | MOSIQATI. جميع الحقوق محفوظة.</p>
+                <div class="flex gap-8 grayscale opacity-50">
+                    <i class="fa-brands fa-cc-visa text-3xl"></i>
+                    <i class="fa-brands fa-cc-mastercard text-3xl"></i>
+                    <i class="fa-solid fa-money-bill-transfer text-3xl"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Welcome Modal Overlay -->
+    <div id="welcome-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-darker/60 backdrop-blur-md transition-all duration-500 opacity-0 pointer-events-none">
+        <div class="relative w-full max-w-xl bg-gradient-to-br from-dark to-darker border border-white/10 rounded-[2.5rem] p-8 md:p-12 shadow-[0_30px_100px_rgba(0,0,0,0.8)] transform scale-90 transition-all duration-500 overflow-hidden">
+            <!-- Background glow -->
+            <div class="absolute -top-24 -right-24 w-64 h-64 bg-primary/20 rounded-full blur-[100px]"></div>
+            <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-secondary/20 rounded-full blur-[100px]"></div>
+
+            <div class="relative z-10 text-center">
+                <div class="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-8 border border-white/10">
+                    <i class="fa-solid fa-music text-4xl text-primary"></i>
+                </div>
+                <h2 class="text-3xl md:text-5xl font-black text-white mb-4">أهلاً بك في موسيقاتي</h2>
+                <p class="text-slate-400 text-lg mb-10">بداية رحلتك الموسيقية تبدأ من هنا. كيف يمكننا مساعدتك اليوم؟</p>
+                
+                <div class="grid grid-cols-1 gap-4">
+                    <button onclick="closeModalActions('store')" class="w-full group flex items-center justify-between bg-white/5 hover:bg-primary border border-white/10 hover:border-primary p-6 rounded-3xl transition-all">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-primary/20 group-hover:bg-white/20 rounded-2xl flex items-center justify-center text-primary group-hover:text-white transition-all">
+                                <i class="fa-solid fa-store"></i>
+                            </div>
+                            <span class="text-xl font-bold text-white">ألقِ نظرة على المتجر</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-left text-slate-500 group-hover:text-white transition-all"></i>
+                    </button>
+                    
+                    <button onclick="closeModalActions('offers')" class="w-full group flex items-center justify-between bg-white/5 hover:bg-secondary border border-white/10 hover:border-secondary p-6 rounded-3xl transition-all">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-secondary/20 group-hover:bg-white/20 rounded-2xl flex items-center justify-center text-secondary group-hover:text-white transition-all">
+                                <i class="fa-solid fa-fire"></i>
+                            </div>
+                            <span class="text-xl font-bold text-white">مشاهدة العروض الحصرية</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-left text-slate-500 group-hover:text-white transition-all"></i>
+                    </button>
+                    
+                    <button onclick="closeModalActions('services')" class="w-full group flex items-center justify-between bg-white/5 hover:bg-white/10 border border-white/10 p-6 rounded-3xl transition-all">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-white transition-all">
+                                <i class="fa-solid fa-screwdriver-wrench"></i>
+                            </div>
+                            <span class="text-xl font-bold text-white">خدمات الصيانة والضبط</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-left text-slate-500 group-hover:text-white transition-all"></i>
+                    </button>
+                </div>
+
+                <button onclick="hideModal()" class="mt-8 text-slate-500 hover:text-white transition-colors text-sm font-medium">إغلاق وتصفح الموقع</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-8 left-8 z-[100] flex flex-col gap-3"></div>
+
+    <script src="main.js"></script>
+</body>
+</html>

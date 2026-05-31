@@ -1,0 +1,153 @@
+/* Custom Styles for Mosiqati */
+
+:root {
+    --primary: #8b5cf6;
+    --secondary: #ec4899;
+    --dark: #0f172a;
+    --darker: #020617;
+}
+
+/* Base Enhancements */
+body {
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-gutter: stable;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--darker);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(139, 92, 246, 0.2);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(139, 92, 246, 0.4);
+}
+
+/* Hide Scrollbar helper */
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInRight {
+    from { transform: translateX(50px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes scaleIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+.view-section:not(.hidden) {
+    animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.hero-card {
+    animation: float 6s ease-in-out infinite;
+}
+
+/* Glassmorphism */
+.glass {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Nav Active Link */
+.nav-btn.active {
+    color: var(--primary);
+    background: rgba(139, 92, 246, 0.1);
+}
+
+.nav-btn:hover {
+    color: var(--primary);
+}
+
+/* Product Card Improvements */
+.product-card {
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+.product-card:hover .product-img {
+    transform: scale(1.1);
+}
+
+/* Toast Notification Styles */
+.toast {
+    animation: slideInRight 0.4s ease-out forwards;
+}
+
+.toast.hide {
+    animation: fadeOut 0.4s ease-in forwards;
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(50px); }
+}
+
+/* Category Filter Active */
+.filter-btn.active {
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+}
+
+/* Smooth Navigation Transitions */
+.view-section {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Custom Badge Pulse */
+#cart-badge:not(.scale-0) {
+    animation: scaleIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Grid Layout Fixes */
+.product-grid-compact {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2rem;
+}
+
+/* RTL Specific fixes */
+[dir="rtl"] .fa-arrow-left {
+    transform: rotate(180deg);
+}
+
+[dir="rtl"] .fa-arrow-right {
+    transform: rotate(180deg);
+}
+
+/* Loading Spinner */
+.spinner {
+    border-top-color: transparent;
+}
